@@ -1,4 +1,4 @@
-local directory,source,mode=...
+local directory,source,mode,modern=...
 local melange,removals,grants,bank,personal=1043,0,0,100000,1000
 local queue={}
 local valid=function()return true end
@@ -11,7 +11,7 @@ function StaticFindObject(path)
  function o:GetNameByValue(v)assert(v==31);return FName('EInventoryItemAddReason::Landsraad')end
  function o:ForEachProperty(callback)
   local fields
-  if path:match('GetNumberOfItemsInBackpackInventory$')then fields={'StructProperty InItemTemplateID','IntProperty ReturnValue'}
+  if path:match('GetNumberOfItemsInBackpackInventory$')then fields=modern and {'StructProperty InItemTemplateID','IntProperty Quality','IntProperty ReturnValue'} or {'StructProperty InItemTemplateID','IntProperty ReturnValue'}
   elseif path:match('RemoveItemAmountFromBackpackByTemplateId$')then fields={'StructProperty InItemTemplateID','IntProperty Amount','EnumProperty Reason','StrProperty ItemAddDetails','BoolProperty ReturnValue'}
   elseif path:match('AddSolarisToAccount$')then fields={'Int64Property Quantity'}
   else fields={'IntProperty SlotIndex','IntProperty ProgressIncrease'}end
@@ -21,7 +21,7 @@ function StaticFindObject(path)
 end
 local inv={IsValid=valid,IsInitialContentReceived=function()return mode~='loading'end}
 pawn.m_BackpackInventoryComponent={IsValid=valid,GetInventory=function()return inv end}
-function pawn:GetNumberOfItemsInBackpackInventory(t)assert(t.Name:ToString()=='MelangeSpice');return melange end
+function pawn:GetNumberOfItemsInBackpackInventory(t,...) assert(select("#",...)==(modern and 1 or 0)); if modern then assert((...)==-1)end;assert(t.Name:ToString()=='MelangeSpice');return melange end
 function pawn:RemoveItemAmountFromBackpackByTemplateId(t,units,reason,details)
  assert(t.Name:ToString()=='MelangeSpice'and units==17 and reason==31 and details:find('Landsraad Donations'))
  removals=removals+1

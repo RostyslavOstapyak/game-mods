@@ -1,3 +1,4 @@
+local countApi=dofile(debug.getinfo(1,'S').source:sub(2):gsub('\\','/'):match('^(.*)/[^/]+$')..'/inventory_count.lua')
 -- Backpack-only removal of templates with exactly one eligible unit.
 -- This avoids claiming an entity-specific debit from a template-based native interface.
 local M={}
@@ -44,8 +45,8 @@ function M.new(backend,snapshot,rows,selection)
   local s=context();assert(not backend.busy,'Wait for the previous donation.')
   for _,group in ipairs(groups)do
    local key=template(group.template)
-   assert(s.pawn:GetNumberOfItemsInEquipmentInventory(key)==0 and s.pawn:GetNumberOfItemsInAbilityInventory(key)==0,'Предмет цього типу екіпірований. Зніміть його або виключіть цей тип із пожертви.')
-   assert(s.pawn:GetNumberOfItemsInInventory(key)==group.before and s.pawn:GetNumberOfItemsInBackpackInventory(key)==group.before,'Кількість предметів змінилася. Оновіть список.')
+   assert(countApi.count(s.pawn,'GetNumberOfItemsInEquipmentInventory',key)==0 and countApi.count(s.pawn,'GetNumberOfItemsInAbilityInventory',key)==0,'Предмет цього типу екіпірований. Зніміть його або виключіть цей тип із пожертви.')
+   assert(countApi.count(s.pawn,'GetNumberOfItemsInInventory',key)==group.before and countApi.count(s.pawn,'GetNumberOfItemsInBackpackInventory',key)==group.before,'Кількість предметів змінилася. Оновіть список.')
   end
   local path='/Script/DuneSandbox.DuneCharacter:RemoveItemAmountFromBackpackByTemplateId'
   local fn=StaticFindObject(path);assert(valid(fn),'Item debit unavailable.')
@@ -62,9 +63,9 @@ function M.new(backend,snapshot,rows,selection)
   local total=0
   for _,group in ipairs(groups)do
    local key=template(group.template)
-   local count=pawn:GetNumberOfItemsInBackpackInventory(key)
-   assert(pawn:GetNumberOfItemsInInventory(key)==count and pawn:GetNumberOfItemsInEquipmentInventory(key)==0
-    and pawn:GetNumberOfItemsInAbilityInventory(key)==0,'Предмети переміщені під час пожертви.')
+   local count=countApi.count(pawn,'GetNumberOfItemsInBackpackInventory',key)
+   assert(countApi.count(pawn,'GetNumberOfItemsInInventory',key)==count and countApi.count(pawn,'GetNumberOfItemsInEquipmentInventory',key)==0
+    and countApi.count(pawn,'GetNumberOfItemsInAbilityInventory',key)==0,'Предмети переміщені під час пожертви.')
    assert(count>=group.before-group.units and count<=group.before,'Unexpected item count.')
    total=total+count
   end
@@ -76,13 +77,13 @@ function M.new(backend,snapshot,rows,selection)
   local s=context();assert(pawn:GetAddress()==s.pawn:GetAddress()and os.time()-created<=5,'Item confirmation expired.')
   for _,group in ipairs(groups)do
    local key=template(group.template)
-   assert(pawn:GetNumberOfItemsInInventory(key)==group.before and pawn:GetNumberOfItemsInBackpackInventory(key)==group.before
-    and pawn:GetNumberOfItemsInEquipmentInventory(key)==0 and pawn:GetNumberOfItemsInAbilityInventory(key)==0,'Item count changed before debit.')
+   assert(countApi.count(pawn,'GetNumberOfItemsInInventory',key)==group.before and countApi.count(pawn,'GetNumberOfItemsInBackpackInventory',key)==group.before
+    and countApi.count(pawn,'GetNumberOfItemsInEquipmentInventory',key)==0 and countApi.count(pawn,'GetNumberOfItemsInAbilityInventory',key)==0,'Item count changed before debit.')
   end
   for _,group in ipairs(groups)do
    local key=template(group.template)
-   assert(pawn:GetNumberOfItemsInInventory(key)==group.before and pawn:GetNumberOfItemsInBackpackInventory(key)==group.before
-    and pawn:GetNumberOfItemsInEquipmentInventory(key)==0 and pawn:GetNumberOfItemsInAbilityInventory(key)==0,'Item moved before native debit.')
+   assert(countApi.count(pawn,'GetNumberOfItemsInInventory',key)==group.before and countApi.count(pawn,'GetNumberOfItemsInBackpackInventory',key)==group.before
+    and countApi.count(pawn,'GetNumberOfItemsInEquipmentInventory',key)==0 and countApi.count(pawn,'GetNumberOfItemsInAbilityInventory',key)==0,'Item moved before native debit.')
    backend:journal(id..' item_debit_intent template='..group.template..' units='..group.units)
    assert(pawn:RemoveItemAmountFromBackpackByTemplateId(key,group.units,31,'Landsraad Donations '..id)==true,'Item debit uncertain; do not repeat.')
    backend:journal(id..' item_debit_called template='..group.template..' units='..group.units)

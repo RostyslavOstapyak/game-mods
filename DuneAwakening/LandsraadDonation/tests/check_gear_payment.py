@@ -1,6 +1,8 @@
 from lupa.lua54 import LuaRuntime
 
-LuaRuntime().execute(r"""
+for modern in (False, True):
+ LuaRuntime().execute(r"""
+local modern=...
 local function object(address)
  return {IsValid=function()return true end,GetAddress=function()return address end}
 end
@@ -16,7 +18,7 @@ function StaticFindObject(path)
  function fn:ForEachProperty(callback)
   local fields=path:match('RemoveItem') and {
    {'Struct','InItemTemplateID'},{'Int','Amount'},{'Enum','Reason'},{'Str','ItemAddDetails'},{'Bool','ReturnValue'}
-  } or {{'Struct','InItemTemplateID'},{'Int','ReturnValue'}}
+  } or (modern and {{'Struct','InItemTemplateID'},{'Int','Quality'},{'Int','ReturnValue'}} or {{'Struct','InItemTemplateID'},{'Int','ReturnValue'}})
   for _,field in ipairs(fields)do
    callback({GetFullName=function()return field[1]..'Property '..path..':'..field[2]end})
   end
@@ -26,11 +28,11 @@ end
 local backpack={Single=1,Duplicate=2,Equipped=1,Ability=1,Other=1}
 local equipment={Equipped=1}
 local ability={Ability=1}
-function pawn:GetNumberOfItemsInBackpackInventory(key)return backpack[key.Name:ToString()] or 0 end
-function pawn:GetNumberOfItemsInEquipmentInventory(key)return equipment[key.Name:ToString()] or 0 end
-function pawn:GetNumberOfItemsInAbilityInventory(key)return ability[key.Name:ToString()] or 0 end
-function pawn:GetNumberOfItemsInInventory(key)
- return self:GetNumberOfItemsInBackpackInventory(key)+self:GetNumberOfItemsInEquipmentInventory(key)+self:GetNumberOfItemsInAbilityInventory(key)
+function pawn:GetNumberOfItemsInBackpackInventory(key,...) assert(select("#",...)==(modern and 1 or 0)); if modern then assert((...)==-1)end;return backpack[key.Name:ToString()] or 0 end
+function pawn:GetNumberOfItemsInEquipmentInventory(key,...) assert(select("#",...)==(modern and 1 or 0)); if modern then assert((...)==-1)end;return equipment[key.Name:ToString()] or 0 end
+function pawn:GetNumberOfItemsInAbilityInventory(key,...) assert(select("#",...)==(modern and 1 or 0)); if modern then assert((...)==-1)end;return ability[key.Name:ToString()] or 0 end
+function pawn:GetNumberOfItemsInInventory(key,...) assert(select("#",...)==(modern and 1 or 0)); if modern then assert((...)==-1)end;
+ local id=key.Name:ToString();return (backpack[id]or 0)+(equipment[id]or 0)+(ability[id]or 0)
 end
 local removed={}
 function pawn:RemoveItemAmountFromBackpackByTemplateId(key,units,reason)
@@ -60,5 +62,5 @@ assert(not pcall(payment.debit,pawn,2,'1') and #removed==0)
 equipment.Other=0
 payment.debit(pawn,2,'1')
 assert(payment.read(pawn)==0 and #removed==2 and backpack.Duplicate==2 and backpack.Equipped==1)
-""")
+""", modern)
 print('PASS: singleton scanning, stale selection, equipment exclusion and mixed-template debit.')

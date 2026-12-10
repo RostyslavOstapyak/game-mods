@@ -1,4 +1,12 @@
-local file = ...
+local file, modern = ...
+function StaticFindObject(path)
+ return {IsValid=function()return true end,ForEachProperty=function(_,cb)
+  local fields={'StructProperty InItemTemplateID'}
+  if modern then fields[#fields+1]='IntProperty Quality' end
+  fields[#fields+1]='IntProperty ReturnValue'
+  for _,v in ipairs(fields)do local kind,key=v:match('(%S+) (%S+)');cb({GetFullName=function()return kind..' '..path..':'..key end})end
+ end}
+end
 local house = {id='DA_HouseAlexin'}
 local function name(value) return {ToString=function() return value end} end
 FName = name
@@ -13,7 +21,7 @@ local function setup(mode)
     local balance, sent, response = 0, 0, nil
     local tasks, notify = {}, nil
     local pc = {GetAddress=function() return 1 end, m_LandsraadCharacterComponent=component}
-    local pawn = {GetAddress=function() return 2 end, GetNumberOfItemsInInventory=function() return balance end}
+    local pawn = {GetAddress=function() return 2 end, GetNumberOfItemsInInventory=function(self, key, ...) assert(select("#",...)==(modern and 1 or 0)); if modern then assert((...)==-1)end; return balance end}
     local function valid(object) object.IsValid=function() return true end; return object end
     local app = {}
     function app:session() return {ok=true, controller=pc, pawn=pawn} end

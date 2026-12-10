@@ -1,3 +1,4 @@
+local countApi=dofile(debug.getinfo(1,'S').source:sub(2):gsub('\\','/'):match('^(.*)/[^/]+$')..'/inventory_count.lua')
 -- Narrow first live debit test: one unique compactor in backpack, none elsewhere on the character.
 -- Not called at startup or from the donation UI. No progression/XP action in this probe.
 local M={template='StaticCompactor_Unique_Compact_06'}
@@ -22,8 +23,8 @@ function M.preflight(backend,snapshot,rows,operationId)
  for _,row in ipairs(rows)do if row.item.id==M.template then assert(not found,'Several compactors in backpack.');found=row end end
  assert(found and found.count==1 and found.entity and found.database,'Exactly one compactor instance is required.')
  local key=identity()
- assert(s.pawn:GetNumberOfItemsInInventory(key)==1 and s.pawn:GetNumberOfItemsInBackpackInventory(key)==1,'Compactor is not unique on character.')
- assert(s.pawn:GetNumberOfItemsInEquipmentInventory(key)==0 and s.pawn:GetNumberOfItemsInAbilityInventory(key)==0,'Compactor is equipped.')
+ assert(countApi.count(s.pawn,'GetNumberOfItemsInInventory',key)==1 and countApi.count(s.pawn,'GetNumberOfItemsInBackpackInventory',key)==1,'Compactor is not unique on character.')
+ assert(countApi.count(s.pawn,'GetNumberOfItemsInEquipmentInventory',key)==0 and countApi.count(s.pawn,'GetNumberOfItemsInAbilityInventory',key)==0,'Compactor is equipped.')
  signature('RemoveItemAmountFromBackpackByTemplateId',{'StructProperty','IntProperty','EnumProperty','StrProperty','BoolProperty'})
  local reasons=StaticFindObject('/Script/DuneSandboxCore.EInventoryItemAddReason')
  assert(valid(reasons)and reasons:GetNameByValue(31):ToString()=='EInventoryItemAddReason::Landsraad','Inventory reason changed.')
@@ -40,8 +41,8 @@ function M.debit(backend,offer,operationId,freshSnapshot,freshRows)
  assert(s.controller:GetAddress()==offer.controller and s.pawn:GetAddress()==offer.pawn
   and s.controller:GetWorld():GetAddress()==offer.world,'Player changed before compactor debit.')
  assert(s.pawn.m_BackpackInventoryComponent:GetInventory():GetAddress()==offer.inventory,'Backpack changed.')
- assert(s.pawn:GetNumberOfItemsInInventory(key)==1 and s.pawn:GetNumberOfItemsInBackpackInventory(key)==1,'Compactor count changed.')
- assert(s.pawn:GetNumberOfItemsInEquipmentInventory(key)==0 and s.pawn:GetNumberOfItemsInAbilityInventory(key)==0,'Compactor moved to equipment.')
+ assert(countApi.count(s.pawn,'GetNumberOfItemsInInventory',key)==1 and countApi.count(s.pawn,'GetNumberOfItemsInBackpackInventory',key)==1,'Compactor count changed.')
+ assert(countApi.count(s.pawn,'GetNumberOfItemsInEquipmentInventory',key)==0 and countApi.count(s.pawn,'GetNumberOfItemsInAbilityInventory',key)==0,'Compactor moved to equipment.')
  assert(backend:balance(s.controller)==offer.bank,'Bank changed before test.')
  -- Sole-template-instance constraint is essential: this native API selects by template, not entity id.
  assert(s.pawn:RemoveItemAmountFromBackpackByTemplateId(key,1,31,'Landsraad Donations compactor test '..operationId)==true,'Compactor removal returned no confirmation; never retry.')
@@ -49,7 +50,7 @@ end
 function M.receipt(backend,offer)
  local s=backend:context();assert(s.controller:GetAddress()==offer.controller and s.pawn:GetAddress()==offer.pawn,'Player changed before receipt.')
  local key=identity()
- assert(s.pawn:GetNumberOfItemsInInventory(key)==0 and s.pawn:GetNumberOfItemsInBackpackInventory(key)==0,'Compactor disappearance not confirmed.')
+ assert(countApi.count(s.pawn,'GetNumberOfItemsInInventory',key)==0 and countApi.count(s.pawn,'GetNumberOfItemsInBackpackInventory',key)==0,'Compactor disappearance not confirmed.')
  assert(backend:balance(s.controller)==offer.bank,'Bank changed during compactor test.')
  return true
 end

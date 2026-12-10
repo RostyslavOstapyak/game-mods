@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CHECKS = (
     'board_progress', 'donation_receipt', 'gear_payment', 'house_data',
     'inventory_model', 'item_quote', 'localization', 'melange_transactions',
-    'transactions', 'reward_claim',
+    'transactions', 'reward_claim', 'inventory_count',
 )
 
 def digest(path):
@@ -46,4 +46,3 @@ def main():
 
 if __name__ == '__main__':
     sys.exit(main())
-

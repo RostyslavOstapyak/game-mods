@@ -1,3 +1,4 @@
+local countApi=dofile(debug.getinfo(1,'S').source:sub(2):gsub('\\','/'):match('^(.*)/[^/]+$')..'/inventory_count.lua')
 local M={template='MelangeSpice'}
 local function signature(name,fields)
  local path='/Script/DuneSandbox.DuneCharacter:'..name
@@ -15,10 +16,9 @@ local function template()
 end
 function M.read(pawn)
  assert(pawn and pawn:IsValid(),'Character unavailable.')
- signature('GetNumberOfItemsInBackpackInventory',{'StructProperty InItemTemplateID','IntProperty ReturnValue'})
  local component=pawn.m_BackpackInventoryComponent;assert(component and component:IsValid(),'Backpack unavailable.')
  local inventory=component:GetInventory();assert(inventory and inventory:IsValid()and inventory:IsInitialContentReceived(),'Backpack is still loading.')
- local amount=pawn:GetNumberOfItemsInBackpackInventory(template())
+ local amount=countApi.count(pawn,'GetNumberOfItemsInBackpackInventory',template())
  assert(type(amount)=='number'and amount%1==0 and amount>=0 and amount<=2147483647,'Invalid Melange quantity.')
  return amount
 end

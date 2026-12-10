@@ -1,5 +1,13 @@
 # Landsraad Donation - Turn Wealth Into Influence
 
+## Maintenance notice
+
+After this compatibility release, I am stepping away from the project and will not provide further updates or ongoing support. Compatibility with future game updates is not guaranteed.
+
+Source code: https://github.com/RostyslavOstapyak/game-mods/tree/main/DuneAwakening/LandsraadDonation
+
+Feel free to fork the project or submit pull requests with fixes if you would like to continue development. I cannot promise to review or merge submissions.
+
 Your fortune should buy more than another storage chest.
 
 Build a Landsraad Terminal at your base and turn bank Solari, backpack Melange and eligible equipment into personal contribution, house progress and specialization XP. Pick a house, review what you will spend, and support its cause through a three-page interface inspired by Dune's imperial style.
@@ -7,6 +15,8 @@ Build a Landsraad Terminal at your base and turn bank Solari, backpack Melange a
 ## Public beta - compatibility matters
 
 Requires NBS Core **1.6.12 or newer**. Install NBS Core through its normal installation process.
+
+December compatibility: the inventory count API now includes a Quality filter. Beta.9 supports both the original signature and this new signature; unknown signatures remain blocked before spending or redemption.
 
 Historically tested: Steam build **26083551 (1.5.15)**, WPS Launcher **2.1.1**, WPS Framework **1.7.1**, NBS Core **1.6.7**, UE4SS **3.0.1-1140-gf58e8f84**. Multiplayer, Xbox PC and newer game builds are not validated.
 

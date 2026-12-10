@@ -1,3 +1,4 @@
+local countApi=dofile(debug.getinfo(1,'S').source:sub(2):gsub('\\','/'):match('^(.*)/[^/]+$')..'/inventory_count.lua')
 local M = {}
 local prefix = '/Script/DuneSandbox.'
 local get = 'LandsraadActionGetHouseReward'
@@ -68,7 +69,7 @@ function M.new(app, statusReader)
             local remaining = amounts(s.controller.m_LandsraadCharacterComponent.m_HouseRewards, op.house)
             local complete = true
             for id, count in pairs(op.before) do
-                local inventory = s.pawn:GetNumberOfItemsInInventory({Name = FName(id, FNAME_Find)})
+                local inventory = countApi.count(s.pawn,'GetNumberOfItemsInInventory',{Name = FName(id, FNAME_Find)})
                 local left = remaining[id] or 0
                 local delta = inventory - op.inventory[id]
                 if left ~= 0 or delta ~= count then complete = false end
@@ -102,7 +103,7 @@ function M.new(app, statusReader)
                 assert(same(amounts(action.m_RewardsToRedeem, op.house, true), offered), 'Reward copy changed')
                 op.inventory = {}
                 for id in pairs(offered) do
-                    op.inventory[id] = s.pawn:GetNumberOfItemsInInventory({Name = FName(id, FNAME_Find)})
+                    op.inventory[id] = countApi.count(s.pawn,'GetNumberOfItemsInInventory',{Name = FName(id, FNAME_Find)})
                 end
                 op.observed = {}
                 op.sent = true

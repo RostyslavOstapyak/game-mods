@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CHECKS = (
     'board_progress', 'donation_receipt', 'gear_payment', 'house_data',
     'inventory_model', 'item_quote', 'localization', 'melange_transactions',
-    'transactions', 'reward_claim', 'inventory_count',
+    'transactions', 'reward_claim', 'inventory_count', 'reward_unlocks',
 )
 
 def digest(path):

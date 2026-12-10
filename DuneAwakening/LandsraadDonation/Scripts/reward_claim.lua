@@ -29,16 +29,33 @@ local function same(a, b)
     return true
 end
 
+local function isUnlock(id)return id:lower():match('_swatch$') ~= nil end
+local function receivedFor(s, house)
+    local ok, result = pcall(function()
+        local received = {}
+        s.controller.m_LandsraadCharacterComponent.m_ReceivedHouseRewards:ForEach(function(_, item)
+            local row = item:get()
+            if row.m_HouseName:ToString() == house then
+                received[row.m_ItemTemplateId.Name:ToString()] = true
+            end
+        end)
+        return received
+    end)
+    return ok and result or nil
+end
+
 function M.new(app, statusReader)
     local self = {}
-    local pending, blocked
+    local pending
+    local blocked, verification = {}, {}
     local messages = {}
     local function finish(op, status)
         if pending ~= op then return end
         if op.token then op.token:cancel() end
         pending = nil
         messages[op.house] = status
-        if op.sent and status ~= 'reward.confirmed' then blocked = true end
+        if op.sent and status ~= 'reward.confirmed' then blocked[op.house] = true end
+        verification[op.house] = op.observed
         print('[LD_TERMINAL_REWARD] ' .. op.house .. ' ' .. status .. '\n')
     end
 
@@ -67,16 +84,26 @@ function M.new(app, statusReader)
         local ok, done = pcall(function()
             local s = sessionFor(op)
             local remaining = amounts(s.controller.m_LandsraadCharacterComponent.m_HouseRewards, op.house)
+            local received = op.hasUnlock and receivedFor(s, op.house) or nil
             local complete = true
             for id, count in pairs(op.before) do
-                local inventory = countApi.count(s.pawn,'GetNumberOfItemsInInventory',{Name = FName(id, FNAME_Find)})
+                local unlock = isUnlock(id)
+                local inventory = not unlock and countApi.count(s.pawn,'GetNumberOfItemsInInventory',{Name = FName(id, FNAME_Find)}) or nil
                 local left = remaining[id] or 0
-                local delta = inventory - op.inventory[id]
-                if left ~= 0 or delta ~= count then complete = false end
-                if not op.observed[id] or op.observed[id].left ~= left or op.observed[id].delta ~= delta then
-                    op.observed[id] = {left = left, delta = delta}
-                    print(('[LD_TERMINAL_REWARD] %s %s remaining=%d of %d inventory_delta=%d\n')
-                        :format(op.house, id, left, count, delta))
+                local delta = inventory and (inventory - op.inventory[id]) or nil
+                -- Swatches unlock cosmetics rather than adding backpack items. The exact
+                -- house/template received record AND exhausted balance prove game claim;
+                -- neither is a substitute for inventory delivery of ordinary rewards.
+                local gameClaimed = unlock and left == 0 and received ~= nil and op.receivedBefore ~= nil
+                    and received[id] == true and not op.receivedBefore[id] or false
+                local inventoryVerified = not unlock and delta == count or false
+                local delivered = unlock and gameClaimed or (not unlock and inventoryVerified)
+                if left ~= 0 or not delivered then complete = false end
+                if not op.observed[id] or op.observed[id].left ~= left or op.observed[id].delta ~= delta or op.observed[id].gameClaimed ~= gameClaimed then
+                    op.observed[id] = {left = left, delta = delta, gameClaimed = gameClaimed,
+                        inventoryVerified = inventoryVerified, delivery = unlock and 'cosmetic_unlock' or 'inventory'}
+                    print(('[LD_TERMINAL_REWARD] %s %s remaining=%d of %d inventory_delta=%s game_claimed=%s inventory_verified=%s delivery=%s\n')
+                        :format(op.house, id, left, count, delta == nil and 'not_applicable' or tostring(delta), tostring(gameClaimed), tostring(inventoryVerified), op.observed[id].delivery))
                 end
             end
             return complete
@@ -103,8 +130,10 @@ function M.new(app, statusReader)
                 assert(same(amounts(action.m_RewardsToRedeem, op.house, true), offered), 'Reward copy changed')
                 op.inventory = {}
                 for id in pairs(offered) do
-                    op.inventory[id] = countApi.count(s.pawn,'GetNumberOfItemsInInventory',{Name = FName(id, FNAME_Find)})
+                    if isUnlock(id) then op.hasUnlock = true
+                    else op.inventory[id] = countApi.count(s.pawn,'GetNumberOfItemsInInventory',{Name = FName(id, FNAME_Find)}) end
                 end
+                if op.hasUnlock then op.receivedBefore = receivedFor(s, op.house) end
                 op.observed = {}
                 op.sent = true
                 op.deadline = os.time() + 15
@@ -122,7 +151,7 @@ function M.new(app, statusReader)
             local component = s.controller.m_LandsraadCharacterComponent
             local remaining = amounts(component.m_HouseRewards, house.id)
             local status = statusReader:read(house)
-            return {claimed = status and status.claimed or {}, canClaim = not pending and not blocked and next(remaining) ~= nil,
+            return {verification = verification[house.id], claimed = status and status.claimed or {}, canClaim = not pending and not blocked[house.id] and next(remaining) ~= nil,
                 message = pending and pending.house == house.id and 'reward.processing' or messages[house.id],
                 tooltip = pending and 'reward.processing' or messages[house.id] or
                     (next(remaining) and 'reward.claim_all' or 'reward.unavailable')}
@@ -131,7 +160,7 @@ function M.new(app, statusReader)
     end
 
     function self:claim(house)
-        if pending or blocked then return 'reward.unconfirmed' end
+        if pending or blocked[house.id] then return 'reward.unconfirmed' end
         local op
         local ok, issue = pcall(function()
             local s = app:session()

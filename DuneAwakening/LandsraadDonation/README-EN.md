@@ -16,6 +16,8 @@ Build a Landsraad Terminal at your base and turn bank Solari, backpack Melange a
 
 Requires NBS Core **1.6.12 or newer**. Install NBS Core through its normal installation process.
 
+Verified on Steam build **27097626**, WPS Framework **1.7.8**, NBS Core **1.6.19** and UE4SS **3.0.1-1140-gf58e8f84**: Wayku tier-one reward delivered 10,000 Solari to inventory, with its available reward balance reduced to zero.
+
 December compatibility: the inventory count API now includes a Quality filter. Beta.9 supports both the original signature and this new signature; unknown signatures remain blocked before spending or redemption.
 
 Historically tested: Steam build **26083551 (1.5.15)**, WPS Launcher **2.1.1**, WPS Framework **1.7.1**, NBS Core **1.6.7**, UE4SS **3.0.1-1140-gf58e8f84**. Multiplayer, Xbox PC and newer game builds are not validated.

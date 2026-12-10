@@ -89,3 +89,8 @@ See **Locales/README.md**. Copy en.tsv to your language code, translate values, 
 Thanks to Wasted Potential Studios for WPS Launcher and Framework, Null Boundary Studios/OddessaX for NBS Core, and the UE4SS project. Their work remains separate and must be downloaded from its authors. Dune: Awakening and its game content belong to their respective owners; this is an unofficial mod.
 
 The gallery illustration and header are **AI-generated promotional artwork, not gameplay screenshots**. Development and translation were AI-assisted. Mark AI Content/Media accordingly on Nexus.
+
+
+### Cosmetic reward verification (beta.10)
+
+House swatches unlock cosmetics rather than adding ordinary backpack items. Their claim is confirmed only when the available balance is exhausted and a matching house/template received record appears after the request. Logs distinguish this game confirmation from inventory delivery; no inventory delta is invented. A missing, unreadable or already-present received record remains unconfirmed. Ordinary rewards still require their exact inventory increase and an exhausted balance. An uncertain claim prevents another attempt for that house during the current menu/service lifetime, but no longer disables claims for every other house.

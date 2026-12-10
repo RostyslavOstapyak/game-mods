@@ -1,15 +1,11 @@
-# December compatibility repair
+# Beta.10 swatch reward fix
 
-Branch codex/landsraad-beta9, based on origin/main 4809ba1. Canonical GitHub source remains this directory; do not introduce version/work subdirectories.
+Source: this Git worktree, based on main e2d6d72 (merged beta.9). F:/DuneMods/LandsraadDonation AGENTS/HANDOFF were read but describe older releases; do not replace this source with the stale F: snapshot.
 
-PolskaMartin log: reward_claim.lua line 105 fails before redemption because GetNumberOfItemsInInventory now requires Quality. Solari donations and XP in that log succeeded. Melange and backpack guards also reject new signatures.
+Cause reproduced offline: beta.9 demands an inventory delta for every reward. Swatches can be received without a backpack item; timeout sets one global blocked flag, disabling all houses.
 
-Read-only reflection in local game on 2026-12-10 confirms all four count functions now have InItemTemplateID / Quality / ReturnValue. Removal signature remains unchanged. Candidate adapter supports both reflected shapes; unknown shapes fail closed. Live numeric probe: Quality=-1 returns 20,000 SolarisCoin, Quality=0 returns 20,000, qualities 1-6 return zero; other probed templates absent. All offline regressions pass, including strict modern argument counts.
+Fix: classify terminal `_swatch` names as cosmetic unlocks; require exhausted available balance and a newly observed received record for the exact house/template. Skip cosmetic inventory calls entirely; ordinary rewards do not read the received-record source. Keep separate gameClaimed/inventoryVerified/delivery evidence in read() and logs. Unknown/missing/stale receipts do not confirm cosmetics. Scope uncertain-claim fences to the affected house. Pending requests still serialize all houses, and no native mutation is replayed.
 
-Live claim verified 2026-12-10 02:47:43 local game log: DA_HouseWayku SolarisCoin remaining=0 of 10000 inventory_delta=10000; reward.confirmed. User confirms collecting tier-one reward. User manually donated twice for 1000 contribution each beforehand; both XP receipts confirmed. No further paid tests required.
+Classification evidence: previously captured local 2026-12-10 02:47:44 reward-observer output in this conversation contains Spinette_Placeables_Swatch and Moritani_Placeables_Swatch in m_ReceivedHouseRewards. Both actual identifiers are exercised offline. No fresh game/installed-mod/save files were read or changed for this task.
 
-Candidate beta.9 is installed in the running game via one-shot panel/backend reload, then that developer hook was removed. Seven compatibility modules have matching hashes. Installed metadata/startup will be synchronized to beta.9; configuration/journals untouched.
-
-Local commit b28b994 plus final evidence follow-up; branch codex/landsraad-beta9. Push blocked: saved GitHub credential rejected (Invalid username or token). Browser/node tools also fail to initialize (kernel asset path missing), preventing Nexus UI upload. Need GitHub reauthentication and functioning browser tools; do not claim deployment complete. Archive and Nexus maintenance/update text are prepared locally.
-
-User explicitly requests this to be the final active-maintenance release. README and changelog include the maintenance notice and source/PR invitation without promising review. Preserve installed configuration and journals.
+Offline-only verification: public claim/read entry points, current/legacy inventory arity; cosmetic zero-inventory scenario, missing/foreign/stale/unreadable received records, mixed rewards, ordinary success/missing delivery/unconsumed balance, duplicate suppression, same-house fence and successful next-house claim. In-game timing, actual cosmetic unlock application and post-patch live behavior are NOT verified. User requested no game launch or screen control. Nexus publication and user response belong to the originating chat.

@@ -1,3 +1,5 @@
+0.2.0-beta.10: Verify swatch unlocks using a newly observed house/template received record and exhausted reward balance, without requiring a backpack item. Keep ordinary inventory delivery checks. Uncertain claims fence only the affected house; other houses remain usable. Add offline regression coverage.
+
 0.2.0-beta.9: Adapt inventory counts to the December Quality parameter for terminal rewards, Melange and equipment donations; retain the legacy signature. Reject unknown API shapes before mutations. Add regression coverage for both signatures. Final active-maintenance release; community forks and pull requests welcome.
 
 0.2.0-beta.8: Remove the inventory-reader installer and Core hook. Equipment donations use game backpack functions and accept one unambiguous unit per item template.

@@ -17,7 +17,7 @@ local function forEach(rows)
 end
 local function setup(mode)
     local row = {m_HouseName=name(house.id), m_ItemTemplateId={Name=name('SolarisCoin')}, m_Amount=10000}
-    local component = {m_HouseRewards=forEach({row})}
+    local component = {m_HouseRewards=forEach({row}), m_ReceivedHouseRewards=forEach({})}
     local balance, sent, response = 0, 0, nil
     local tasks, notify = {}, nil
     local pc = {GetAddress=function() return 1 end, m_LandsraadCharacterComponent=component}
